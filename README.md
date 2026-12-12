@@ -7,13 +7,15 @@
 
 C++17 client library for the [Water Linked Sonar 3D-15](https://docs.waterlinked.com/sonar-3d/sonar-3d-15-introduction/).
 
-- Configuration over the sonar's HTTP API: acoustics, imaging range and mode, salinity, speed of sound, UDP and IMU batch output, time and NTP, plus device identity and status.
-- UDP receiver that decodes the Range Image Protocol stream (range images, signal-strength or shaded bitmap images, IMU batches) and passes the messages to callbacks.
-- Conversions from range images to distances and point clouds, and from signal-strength images to linear strength.
+## Features
 
-Requires sonar firmware 1.5.1 or newer.
+Supports the Sonar 3D-15 with firmware 1.5.1 or newer.
 
-## Build
+- **Complete HTTP API:** configures acoustics, imaging range and mode, UDP and IMU output, and time synchronization.
+- **Live imaging stream:** receives range images, signal-strength and shaded images, and IMU batches over UDP multicast or unicast.
+- **Point clouds:** converts range images into distances and organized or unorganized point clouds, and signal-strength images into linear strength.
+
+## Installation
 
 ```bash
 sudo apt-get install cmake g++ libcurl4-openssl-dev libsnappy-dev zlib1g-dev \
@@ -26,27 +28,18 @@ sudo cmake --install build
 
 `-DBUILD_TESTING=OFF` and `-DWATERLINKEDSONAR_BUILD_EXAMPLES=OFF` skip the tests and the examples. The package also builds with colcon.
 
-## Use in your project
+### CMake
+
+To use waterlinkedsonar from a CMake project, find the package and link its imported target:
 
 ```cmake
 find_package(waterlinkedsonar REQUIRED)
 target_link_libraries(your_target PRIVATE waterlinkedsonar::waterlinkedsonar)
 ```
 
-| Header | Contents |
-| --- | --- |
-| `waterlinkedsonar/http/client.hpp` | `SonarClient` for the HTTP API |
-| `waterlinkedsonar/http/types.hpp` | Data types of the HTTP API |
-| `waterlinkedsonar/http/errors.hpp` | Exceptions thrown by `SonarClient` |
-| `waterlinkedsonar/udp/receiver.hpp` | `Receiver`, which decodes the data stream on a thread |
-| `waterlinkedsonar/udp/socket.hpp` | `UdpSocket` for the data stream |
-| `waterlinkedsonar/rip/decoder.hpp` | `rip::Decoder` for single packets |
-| `waterlinkedsonar/rip/messages.hpp` | Views of decoded range images, bitmap images and IMU batches |
-| `waterlinkedsonar/rip/conversions.hpp` | Distance, point cloud and strength conversions |
-| `waterlinkedsonar/span.hpp` | `Span`, the view type used by the API |
-| `waterlinkedsonar/ntp/sntp.hpp` | `sntp_query()` for checking an NTP server |
+## Usage
 
-Complete programs are in [`examples/`](examples/), and the API reference is at [bumblebeeas.github.io/waterlinkedsonar](https://bumblebeeas.github.io/waterlinkedsonar/).
+The API reference is at [bumblebeeas.github.io/waterlinkedsonar](https://bumblebeeas.github.io/waterlinkedsonar/).
 
 ### Configure the sonar
 
@@ -75,6 +68,10 @@ receiver.start();
 ```
 
 Callbacks run on the receiver's thread. The views they receive are valid until the callback returns, so copy any data you keep.
+
+### Examples
+
+Complete programs are in [`examples/`](examples/).
 
 ## Attribution
 
